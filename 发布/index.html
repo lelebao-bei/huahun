@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e4">
+<meta name="description" content="花魂 · 99 花人格测试：15 道题，找到你的本命花与花语。">
+<title>花魂 · 你是哪一朵花</title>
+<style>
+  :root{
+    --paper:#f6f0e4;
+    --paper-2:#efe6d5;
+    --ink:#2b2822;
+    --ink-2:#5a5448;
+    --ink-3:#8a8273;
+    --line:rgba(43,40,34,.16);
+    --seal:#9e3b3b;
+    --gold:#a9854f;
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;
+    --kai:"Kaiti SC","KaiTi","STKaiti","Songti SC","SimSun",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    min-height:100vh;min-height:100svh;
+    background:
+      radial-gradient(1100px 700px at 12% -8%, #fffdf8 0%, rgba(255,253,248,0) 60%),
+      radial-gradient(900px 620px at 105% 105%, #ece0ca 0%, rgba(236,224,202,0) 58%),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--serif);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .grain{
+    position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.22;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+  #app{position:relative;z-index:1}
+
+  .screen{
+    display:none;width:100%;max-width:640px;margin:0 auto;
+    padding:28px 24px 56px;min-height:100vh;min-height:100svh;
+  }
+  .screen.active{display:block}
+
+  .eyebrow{
+    font-size:11px;letter-spacing:.42em;text-indent:.42em;
+    color:var(--ink-3);text-transform:uppercase;
+  }
+
+  /* ── 封面 ── */
+  #cover{cursor:default}
+  #cover.active{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;position:relative;padding-top:64px;padding-bottom:56px;
+  }
+  .seal{
+    position:absolute;top:26px;left:24px;width:42px;height:84px;
+    border:1.5px solid var(--seal);border-radius:3px;color:var(--seal);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--kai);font-size:19px;letter-spacing:.18em;text-indent:.18em;
+    writing-mode:vertical-rl;opacity:.9;
+  }
+  #cover h1{
+    font-family:var(--kai);font-weight:700;
+    font-size:clamp(38px,12.4vw,56px);
+    letter-spacing:.08em;text-indent:.08em;line-height:1.18;
+    margin:18px 0 6px;
+  }
+  .sub{
+    font-size:14px;letter-spacing:.34em;text-indent:.34em;color:var(--gold);
+    margin-top:10px;
+  }
+  .ornament{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;margin:26px 0 6px}
+  .ornament i{display:block;width:56px;height:1px;background:linear-gradient(90deg,transparent,rgba(169,133,79,.65))}
+  .ornament i:last-child{background:linear-gradient(90deg,rgba(169,133,79,.65),transparent)}
+  .ornament b{width:5px;height:5px;background:var(--gold);transform:rotate(45deg)}
+  .lede{
+    font-size:16px;line-height:2.05;color:var(--ink-2);
+    margin:26px auto 38px;max-width:24em;
+  }
+  .btn-primary{
+    appearance:none;border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+    font-family:var(--serif);font-size:16px;letter-spacing:.34em;text-indent:.34em;
+    padding:16px 44px;border-radius:2px;cursor:pointer;
+    transition:background .25s ease,border-color .25s ease,transform .15s ease;
+  }
+  .btn-primary:hover{background:var(--seal);border-color:var(--seal)}
+  .btn-primary:active{transform:translateY(1px)}
+  .meta{font-size:12px;letter-spacing:.12em;color:var(--ink-3);margin-top:20px}
+  .disclaimer{
+    font-size:11px;line-height:1.95;color:var(--ink-3);
+    max-width:31em;margin:44px auto 0;text-align:center;opacity:.92;
+  }
+
+  /* ── 答题 ── */
+  .quiz-top{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.32em;color:var(--ink-3)}
+  .quiz-top .brand{color:var(--seal);letter-spacing:.4em}
+  .quiz-top .counter b{font-weight:600;font-size:15px;color:var(--ink);letter-spacing:.06em}
+  .progress{height:1px;background:var(--line);margin:16px 0 42px;position:relative}
+  .progress i{
+    position:absolute;left:0;top:-1px;height:3px;width:0;background:var(--seal);
+    transition:width .45s cubic-bezier(.2,.7,.3,1);
+  }
+  .q-dim{font-size:11px;letter-spacing:.3em;color:var(--gold);margin-bottom:14px}
+  #qText{
+    font-size:clamp(22px,5.8vw,27px);font-weight:600;line-height:1.62;
+    letter-spacing:.01em;margin-bottom:30px;
+  }
+  .opts{display:flex;flex-direction:column;gap:11px}
+  @keyframes optIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  .opt{
+    display:flex;gap:14px;align-items:flex-start;text-align:left;
+    background:rgba(255,255,255,.42);border:1px solid var(--line);border-radius:4px;
+    padding:15px 17px;font-family:var(--serif);font-size:15.5px;line-height:1.72;color:var(--ink);
+    cursor:pointer;transition:border-color .2s ease,background .2s ease,transform .18s ease;
+    animation:optIn .42s both;
+  }
+  .opt:hover{border-color:rgba(169,133,79,.75);background:#fffdf7;transform:translateY(-1px)}
+  .opt:active{transform:none}
+  .opt .letter{
+    flex:none;width:22px;height:22px;margin-top:2px;border-radius:50%;
+    border:1px solid rgba(169,133,79,.5);color:var(--gold);
+    font-family:var(--serif);font-size:11px;line-height:1;
+    display:grid;place-items:center;
+  }
+  .opt.picked{border-color:var(--seal);background:#fbf3ef}
+  .opt.picked .letter{background:var(--seal);border-color:var(--seal);color:#fff}
+  .btn-ghost{
+    appearance:none;background:none;border:none;color:var(--ink-3);
+    font-family:var(--serif);font-size:13px;letter-spacing:.12em;
+    margin-top:34px;padding:8px 0;cursor:pointer;
+  }
+  .btn-ghost:hover{color:var(--ink)}
+
+  /* ── 结果 ── */
+  .result-head{text-align:center;padding:18px 0 6px}
+  .fam-chip{
+    display:inline-block;margin:16px 0 20px;padding:4px 13px;border-radius:99px;
+    border:1px solid rgba(158,59,59,.35);color:var(--seal);
+    font-size:11px;letter-spacing:.28em;text-indent:.28em;
+  }
+  .flower-name{
+    font-family:var(--kai);font-weight:700;
+    font-size:clamp(58px,17vw,100px);line-height:1.06;
+    letter-spacing:.12em;text-indent:.12em;
+  }
+  .flower-no{font-size:11px;letter-spacing:.26em;color:var(--ink-3);margin-top:12px}
+  .flower-motto{
+    font-size:clamp(16px,4.4vw,19px);line-height:1.95;color:var(--ink-2);
+    max-width:27em;margin:26px auto 0;padding:0 .6em;
+  }
+  .tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
+  .tags span{
+    font-size:11px;letter-spacing:.2em;text-indent:.2em;color:var(--ink-2);
+    border:1px solid var(--line);padding:4px 10px;border-radius:2px;
+  }
+  .tags span.rare{color:var(--seal);border-color:rgba(158,59,59,.35)}
+
+  .sections{margin-top:46px;border-top:1px solid var(--line)}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .sec{padding:26px 0;border-bottom:1px solid var(--line);animation:rise .55s both}
+  .sec h3,.affinity h3,.similar h3{
+    font-size:11px;font-weight:500;letter-spacing:.36em;text-indent:.36em;
+    color:var(--gold);margin-bottom:12px;
+  }
+  .sec p{font-size:15.5px;line-height:2.02;color:var(--ink-2);text-align:justify}
+  .sec p + p{margin-top:10px}
+  .sec .note{
+    font-size:12.5px;line-height:1.9;color:var(--ink-3);
+    border-left:2px solid rgba(169,133,79,.45);padding-left:12px;margin-top:14px;
+  }
+
+  .affinity{margin-top:38px}
+  .bar-row{
+    display:grid;grid-template-columns:3.6em 1fr 3.2em;gap:12px;align-items:center;
+    margin:11px 0;font-size:12.5px;color:var(--ink-2);
+  }
+  .bar-track{height:3px;background:var(--line);position:relative;border-radius:2px;overflow:hidden}
+  .bar-fill{
+    position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;
+    background:linear-gradient(90deg,var(--gold),var(--seal));
+    transition:width 1.05s cubic-bezier(.2,.7,.3,1);
+  }
+  .bar-pct{text-align:right;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+  .similar{margin-top:38px}
+  .sim-grid{display:grid;grid-template-columns:1fr;gap:9px}
+  .sim-card{
+    border:1px solid var(--line);border-radius:3px;padding:13px 16px;
+    background:rgba(255,255,255,.34);
+  }
+  .sim-card b{font-family:var(--kai);font-size:18px;font-weight:600;letter-spacing:.08em}
+  .sim-card p{font-size:12.5px;line-height:1.75;color:var(--ink-3);margin-top:3px}
+
+  .actions{margin-top:46px}
+  .actions-sub{display:flex;gap:10px;margin-top:10px}
+  .btn-fill,.btn-line{
+    appearance:none;font-family:var(--serif);font-size:14.5px;letter-spacing:.2em;text-indent:.2em;
+    padding:15px 0;border-radius:2px;cursor:pointer;transition:.22s ease;width:100%;
+  }
+  .btn-fill{background:var(--ink);border:1px solid var(--ink);color:var(--paper)}
+  .btn-fill:hover{background:var(--seal);border-color:var(--seal)}
+  .btn-line{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+  .btn-line:hover{border-color:var(--seal);color:var(--seal)}
+
+  /* ── 弹层 / 提示 ── */
+  .modal{
+    position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+    padding:22px;background:rgba(30,27,22,.74);backdrop-filter:blur(5px);
+  }
+  .modal.open{display:flex}
+  .modal-inner{width:100%;max-width:400px;text-align:center}
+  .modal img{
+    display:block;margin:0 auto;max-width:100%;max-height:68vh;width:auto;
+    border-radius:3px;box-shadow:0 24px 70px rgba(0,0,0,.45);
+  }
+  .modal p{color:#efe6d5;font-size:12px;letter-spacing:.12em;margin:14px 0 12px;opacity:.85}
+  .btn-dl{
+    display:inline-block;text-decoration:none;background:#f6f0e4;color:#2b2822;
+    font-size:13.5px;letter-spacing:.2em;text-indent:.2em;padding:11px 30px;border-radius:2px;
+  }
+  .modal-close{
+    display:block;margin:14px auto 0;background:none;border:none;color:#efe6d5;
+    font-family:var(--serif);font-size:12px;letter-spacing:.2em;opacity:.65;cursor:pointer;
+  }
+  .toast{
+    position:fixed;left:50%;bottom:34px;z-index:60;transform:translate(-50%,16px);
+    background:var(--ink);color:var(--paper);font-size:12.5px;letter-spacing:.12em;
+    padding:10px 18px;border-radius:2px;opacity:0;pointer-events:none;
+    transition:opacity .28s ease,transform .28s ease;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:380px){
+    .screen{padding-left:20px;padding-right:20px}
+    .opt{font-size:15px;padding:14px 15px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  }
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<main id="app">
+  <!-- 封面 -->
+  <section id="cover" class="screen active">
+    <div class="seal" aria-hidden="true"><span>花魂</span></div>
+    <p class="eyebrow">九 十 九 花 人 格 图 鉴</p>
+    <h1>你是哪一朵花</h1>
+    <p class="sub">99 朵花，99 种活法</p>
+    <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+    <p class="lede">不用选最美的，选最像你的。<br>15 道题，我们不说你是什么类型，<br>只说——你像哪一朵花。</p>
+    <button class="btn-primary" id="startBtn" type="button">开始寻花</button>
+    <p class="meta">约 2 分钟 · 无需登录 · 结果可保存</p>
+    <p class="disclaimer">本测试为趣味人格测评，题目与解读均为原创编写，仅供自我了解与娱乐参考，不构成心理诊断、医疗建议或专业心理咨询。</p>
+  </section>
+
+  <!-- 答题 -->
+  <section id="quiz" class="screen">
+    <div class="quiz-top">
+      <span class="brand">花 魂</span>
+      <span class="counter"><b id="qNow">01</b> / 15</span>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="q-wrap" id="qWrap">
+      <p class="q-dim" id="qDim">花境 · 第 1 问</p>
+      <h2 id="qText"></h2>
+      <div class="opts" id="opts"></div>
+    </div>
+    <button class="btn-ghost" id="backBtn" type="button">← 上一题</button>
+  </section>
+
+  <!-- 结果 -->
+  <section id="result" class="screen">
+    <div class="result-head">
+      <p class="eyebrow">你 的 花 魂</p>
+      <p class="fam-chip" id="famChip"></p>
+      <h1 class="flower-name" id="flowerName"></h1>
+      <p class="flower-no" id="flowerNo"></p>
+      <blockquote class="flower-motto" id="flowerMotto"></blockquote>
+      <div class="tags" id="tags"></div>
+    </div>
+
+    <div class="sections" id="sections"></div>
+
+    <div class="affinity">
+      <h3>花 境 浓 度</h3>
+      <div id="bars"></div>
+    </div>
+
+    <div class="similar">
+      <h3>与 你 相 邻 的 花</h3>
+      <div class="sim-grid" id="simGrid"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-fill" id="saveBtn" type="button">保存花笺</button>
+      <div class="actions-sub">
+        <button class="btn-line" id="copyBtn" type="button">复制花语</button>
+        <button class="btn-line" id="againBtn" type="button">再测一次</button>
+      </div>
+    </div>
+
+    <p class="disclaimer">本测试为趣味人格测评，题目与解读均为原创编写，仅供自我了解与娱乐参考，不构成心理诊断、医疗建议或专业心理咨询。如有持续情绪困扰，请寻求正规医疗机构或持证心理咨询师的帮助。</p>
+  </section>
+</main>
+
+<!-- 保存花笺 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="保存花笺">
+  <div class="modal-inner">
+    <img id="cardImg" alt="花魂结果卡">
+    <p>长按图片保存 · 或点下方按钮下载</p>
+    <a class="btn-dl" id="dlBtn" download="花魂.png">下载图片</a>
+    <button class="modal-close" id="modalClose" type="button">关闭</button>
+  </div>
+</div>
+
+<canvas id="card" width="1350" height="1800" hidden></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// 结果计算引擎：Node 构建与浏览器共用同一份逻辑
+function createEngine(d) {
+  const { FAMILIES, FLOWERS, COMBOS, COPY, LEGENDARY, PRIORITY } = d;
+  const COMBO_MAP = new Map(COMBOS.map(c => [c.code, c]));
+
+  function describe(familyIndex, combo) {
+    const family = FAMILIES[familyIndex];
+    const sex = combo[0];
+    const posture = combo[1];
+    const period = combo[2];
+    const comboLabel = (COMBO_MAP.get(combo) || {}).label || combo;
+    const baseFlower = FLOWERS.find(f => f.f === family.name && f.c === combo);
+    if (!baseFlower) throw new Error('找不到花：' + family.name + ' / ' + combo);
+    const similar = FLOWERS
+      .filter(f => f.f === family.name)
+      .map(f => ({ f, dist: [...f.c].filter((ch, i) => ch !== combo[i]).length }))
+      .filter(x => x.dist === 2)
+      .slice(0, 3)
+      .map(x => x.f);
+    return {
+      family, familyIndex, sex, posture, period, combo, comboLabel, baseFlower, similar,
+      sexLine: COPY.sex[sex],
+      postureLine: COPY.posture[posture],
+      periodLine: COPY.period[period]
+    };
+  }
+
+  function compute(answers) {
+    const fam = new Array(8).fill(0);
+    const sub = new Array(8).fill(0);
+    let so = 0, si = 0, ps = 0, pf = 0, period = 'M';
+    answers.forEach((opt, i) => {
+      if (i < 10) { fam[opt.f] += 2; fam[opt.s] += 1; sub[opt.s] += 1; }
+      else if (i < 12) { if (opt.sex === 'O') so++; else si++; }
+      else if (i < 14) { if (opt.pos === 'S') ps++; else pf++; }
+      else period = opt.period;
+    });
+    const best = Math.max(...fam);
+    const tops = fam.map((v, i) => [v, i]).filter(([v]) => v === best).map(([, i]) => i);
+    const sorted = tops.slice().sort((a, b) => (sub[b] - sub[a]) || (PRIORITY.indexOf(a) - PRIORITY.indexOf(b)));
+
+    let legend = null;
+    if (best >= 13) legend = LEGENDARY[0];
+    else if (tops.length >= 3 && best >= 6) legend = LEGENDARY[1];
+    else if (tops.length === 2 && best >= 8 && sub[tops[0]] === sub[tops[1]]) legend = LEGENDARY[2];
+
+    const familyIndex = sorted[0];
+    const family = FAMILIES[familyIndex];
+    const sex = so > si ? 'O' : si > so ? 'I' : family.defaultSex;
+    const posture = pf > ps ? 'F' : ps > pf ? 'S' : family.defaultPosture;
+    const combo = sex + posture + period;
+    const result = describe(familyIndex, combo);
+
+    result.scores = fam;
+    result.subScores = sub;
+    result.best = best;
+    result.tops = tops;
+    result.legend = legend;
+    result.affinity = fam.map((v, i) => ({ name: FAMILIES[i].name, img: FAMILIES[i].img, score: v }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3);
+    result.percentage = Math.round(best / 15 * 100);
+    return result;
+  }
+
+  return { compute, describe };
+}
+
+
+// 反向构造答案：给定花境与花签，找到一组能测出该结果的选项
+function solveAnswers(d, engine, fi, combo) {
+  const Q = d.QUESTIONS;
+  const tQs = [];
+  for (let i = 0; i < 10; i++) {
+    if (Q[i].opts.some(o => o.f === fi)) tQs.push(i);
+  }
+  const otherQs = [];
+  for (let i = 0; i < 10; i++) if (tQs.indexOf(i) < 0) otherQs.push(i);
+
+  for (let mask = 0; mask < 1024; mask++) {
+    let m = mask;
+    const choices = otherQs.map(() => {
+      const v = m % 4;
+      m = Math.floor(m / 4);
+      return v;
+    });
+    const ans = [];
+    for (let i = 0; i < 10; i++) {
+      const q = Q[i];
+      if (tQs.indexOf(i) >= 0) ans.push(q.opts.filter(o => o.f === fi)[0]);
+      else ans.push(q.opts[choices[otherQs.indexOf(i)]]);
+    }
+    ans.push(Q[10].opts.filter(o => o.sex === combo[0])[0]);
+    ans.push(Q[11].opts.filter(o => o.sex === combo[0])[0]);
+    ans.push(Q[12].opts.filter(o => o.pos === combo[1])[0]);
+    ans.push(Q[13].opts.filter(o => o.pos === combo[1])[0]);
+    ans.push(Q[14].opts.filter(o => o.period === combo[2])[0]);
+
+    const r = engine.compute(ans);
+    if (!r.legend && r.familyIndex === fi && r.combo === combo) return ans;
+  }
+  throw new Error('无法构造答案：' + fi + ' / ' + combo);
+}
+
+
+const DATA = {"FAMILIES":[{"id":"zhaoyang","name":"朝阳","img":"光","tagline":"你自带火种，习惯先照亮别人。","desc":"你的底色是热的。你相信对一个人好不需要理由，也擅长把冷掉的场面重新焐热。你给人的第一印象往往是明亮、好相处，但你自己知道，那份明亮里有一部分是硬撑出来的。","love":"在关系里，你习惯先付出、先低头、先替对方找理由。你很容易被“需要你”的人吸引，也容易把“被需要”误认成“被爱”。你要学会的，是允许自己偶尔只做被照顾的那一个。","work":"你适合需要感染力、推动力和人情味的位置：发起一件事、带动一群人、把冰冷的流程做出温度。你不擅长长期做没有反馈的事，也不适合待在人人自扫门前雪的团队。","shadow":"你太习惯做那个“没事，我可以”的人。久而久之，别人真的以为你不需要被照顾。","defaultSex":"O","defaultPosture":"S"},{"id":"xinghuo","name":"星火","img":"火","tagline":"你身上有一种不肯灭的东西。","desc":"你讨厌被安排，更讨厌被看轻。你的美带一点危险性：越是被说“不可能”，你越要试给他们看。你不是故意叛逆，你只是无法忍受活得没有火花。","love":"你爱得直接，也走得干脆。你受不了暧昧和拖泥带水，但也要小心：有时候你争的不是爱，是一口气。真正适合你的人，接得住你的烈，也不会被你的刺吓跑。","work":"你适合有挑战、有对手、有输赢的场域。你需要一个能让你“豁出去”的目标，否则会很快厌倦。你不太适合等级森严、只讲服从的地方。","shadow":"你太怕输，怕到有时候宁可先推开，也不肯承认自己在意。","defaultSex":"O","defaultPosture":"F"},{"id":"liufeng","name":"流风","img":"风","tagline":"你属于远方，不属于任何一个港口。","desc":"你害怕被钉死在一个身份里。你可以在一个地方生活很久，但心里始终留着一扇没关的门。你相信离开不是失去，是换一个地方重新开始。","love":"你需要的是同行者，不是看守者。你怕被追问“以后呢”，但你不是不负责任，你只是需要确认自己仍然有选择。给你空间的人，反而能留你更久。","work":"你适合有变化、有移动、有新鲜感的工作。你学得快、适应力强，但很难在重复的岗位上一待多年。你需要周期性的新地图。","shadow":"你跑得太久，偶尔会忘记自己到底在躲什么。","defaultSex":"O","defaultPosture":"F"},{"id":"tingyuan","name":"庭院","img":"灯","tagline":"你把日子过成一盏灯。","desc":"你不擅长说漂亮话，但你很擅长“在”。你记得别人的口味、生日、旧毛病，也记得把灯留着。你的爱是具体的，是一碗汤、一句“到了吗”、一次不动声色的等候。","love":"你在关系里是那个兜底的人。你不太会索取，甚至会觉得索取是一种麻烦。你要小心：长期的单向照顾，会把爱磨成义务。好的关系，也需要你开口要。","work":"你适合需要耐心、细节和长期经营的位置。你不一定是台前最亮的那个，但往往是团队里最不可缺的那个。你不适合天天变阵、只讲快不讲稳的环境。","shadow":"你把自己放得太靠后，久到别人忘了你也需要被问一句“你还好吗”。","defaultSex":"O","defaultPosture":"S"},{"id":"yanyu","name":"烟雨","img":"雨","tagline":"你替所有人记得那些小事。","desc":"你对他人的情绪有雷达。谁今天不太对、谁笑得勉强，你一眼就知道。你心软、共情强，也容易内耗；你的温柔常常先于你的判断。","love":"你爱得很细，细到对方未必察觉。你容易替对方找理由，也容易把委屈咽下去。你要练的，不是更懂事，而是更早地说出“我不舒服”。","work":"你适合需要共情、审美、文字和细腻观察的工作。你在冷冰冰的流程里会枯萎，在有人情味的地方会发光。你要小心过度承担别人的情绪。","shadow":"你太会体谅，体谅到有时候连自己受了伤，都要先替对方解释。","defaultSex":"I","defaultPosture":"S"},{"id":"youlin","name":"幽林","img":"林","tagline":"你在安静里，长出自己的年轮。","desc":"你有一个不对外开放的内部。你享受独处，不是逃避人群，而是只有在那里，你的秩序才成立。你观察得多、说得少，常常在别人散场之后，才真正开始。","love":"你不轻易让人进来，但一旦进来，你会给得很深。你需要的是能安静待在你身边的人，而不是不停追问“你到底在想什么”的人。","work":"你适合能深度投入、少被打断的工作。你在嘈杂的工位里会耗电，在能关上门的地方会超常发挥。你不适合需要持续社交表演的岗位。","shadow":"你把门关得太久，久到有人想进来，也找不到把手。","defaultSex":"I","defaultPosture":"S"},{"id":"gufeng","name":"孤峰","img":"山","tagline":"你不需要人群，也能站成一座山。","desc":"你习惯自己扛。你不需要很多人懂你，但你需要自己看得起自己。你对“原则”这件事看得比大多数人重，也因此常常显得不好接近。","love":"你在关系里慢热、克制，不轻易承诺，但承诺了就很难收回。你要小心：太怕麻烦别人，最后会把所有靠近的人都推远。","work":"你适合有自主权、能独立负责的工作。你讨厌被微观管理，也能扛住别人扛不住的压力。你需要一个配得上你标准的目标。","shadow":"你把“我自己可以”说得太顺口，顺口到忘了求助也是一种能力。","defaultSex":"I","defaultPosture":"F"},{"id":"shuangxue","name":"霜雪","img":"雪","tagline":"你把温柔藏在很深的冬天里。","desc":"你把自己收得很紧。你不是冷，你只是不轻易把温度交给不值得的人。你讲分寸、重体面，习惯用理性处理情绪，也因此常被误解为“不在乎”。","love":"你爱得克制，不轻易说，但会做很多。你需要一个不逼你表达、又能读懂你沉默的人。你要小心：体面用过头，会把真心也挡在外面。","work":"你适合需要判断力、专业度和边界感的工作。你在混乱里反而清醒，是那种越到关键时刻越靠得住的人。你不适合情绪浓度过高、规则模糊的环境。","shadow":"你太讲体面，体面到有时候宁可错过，也不肯先开口。","defaultSex":"I","defaultPosture":"F"}],"FLOWERS":[{"n":"向日葵","f":"朝阳","c":"OSE","h":"我的爱很直白，就是一直朝着你。","v":"你把心意摆在明面上，喜欢谁，就大大方方地朝谁开。","k":"暗恋终结者,直球,阳光"},{"n":"牡丹","f":"朝阳","c":"OSM","h":"不必谦虚，我生来就该被看见。","v":"你相信好东西就该被看见，包括你自己。","k":"人间富贵花,自信,气场"},{"n":"月季","f":"朝阳","c":"OSL","h":"我开了一整个夏天，才等到你经过。","v":"你擅长把喜欢过成日常，一开就是一整个季节。","k":"长情,耐看,陪伴"},{"n":"木棉","f":"朝阳","c":"OFE","h":"我不攀附，我只与你并肩。","v":"你要的是并肩，不是依附，爱得烈，也站得直。","k":"独立,并肩,飒"},{"n":"玫瑰","f":"朝阳","c":"OFM","h":"我把刺留给自己，把花给你。","v":"你的热烈有底线，你的温柔有锋芒。","k":"热烈,边界感,敢爱"},{"n":"石榴花","f":"朝阳","c":"OFL","h":"我把一整个夏天的火，都收进这一朵里。","v":"你的热烈来得晚，却比谁都浓。","k":"闷声热烈,厚积薄发"},{"n":"大丽花","f":"朝阳","c":"IFE","h":"我安静地开，也开得隆重。","v":"你话不多，做事却从不敷衍，安静里自有隆重。","k":"低调实力派,认真"},{"n":"雏菊","f":"朝阳","c":"ISE","h":"小小的我，也有小小的勇敢。","v":"你软软的外表下，藏着不肯将就的倔。","k":"反差萌,外柔内刚"},{"n":"萱草","f":"朝阳","c":"ISM","h":"你走多远，我就在原地开多久。","v":"你把人放在心里，就会一直放着，不问归期。","k":"长情,牵挂,治愈"},{"n":"芍药","f":"朝阳","c":"ISL","h":"我开得晚，但一开就惊动整个春天。","v":"你不争早，只争那一场属于自己的盛大。","k":"大器晚成,惊艳"},{"n":"蜀葵","f":"朝阳","c":"IFM","h":"我站得笔直，却把花都朝着你。","v":"你有骨气，也有软肋，刚直里藏着偏心。","k":"外刚内柔,偏心"},{"n":"金盏花","f":"朝阳","c":"IFL","h":"我慢慢开，把光一点一点攒给你。","v":"你的好是慢火，越到后来越暖。","k":"慢热,持久,治愈"},{"n":"金凤花","f":"星火","c":"OSE","h":"风一吹，我就烧起来。","v":"你活得浓烈，笑要大笑，气也要生得痛快。","k":"浓烈,真性情"},{"n":"火炬花","f":"星火","c":"OSM","h":"我举着火，不是为了照亮，是为了让你看见我。","v":"你不怕被看见，你怕的是没人看见。","k":"存在感,舞台"},{"n":"夹竹桃","f":"星火","c":"OSL","h":"我开得最久，也最不好惹。","v":"你可以一直美下去，但别指望能随便拥有你。","k":"带刺美人,不好惹"},{"n":"刺桐","f":"星火","c":"OFE","h":"我先把刺亮出来，再把花给你。","v":"你用刺筛人，留下的，才配得上你的花。","k":"先立规矩,护短"},{"n":"火焰木","f":"星火","c":"OFM","h":"我要么不开，要开就烧红半边天。","v":"你的人生没有“差不多”，只有“豁出去”。","k":"极致,尽兴"},{"n":"龙舌兰","f":"星火","c":"OFL","h":"我等了很多年，只为开一次。","v":"你的爆发不是冲动，是蓄谋已久。","k":"厚积薄发,隐忍"},{"n":"黑种草","f":"星火","c":"ISE","h":"我看起来安静，心里却养着一团蓝火。","v":"你的安静里，有一团不肯熄的蓝火。","k":"反差,闷骚"},{"n":"红蓼","f":"星火","c":"ISM","h":"我长在路边，也开得理直气壮。","v":"你不需要谁批准，给你一点土，你就能活得很响。","k":"生命力,野生"},{"n":"虞美人","f":"星火","c":"ISL","h":"我开得薄，却开得不管不顾。","v":"你活得清醒又尽兴，明知短暂，也不肯敷衍。","k":"清醒地热烈,浪漫"},{"n":"仙人掌花","f":"星火","c":"IFE","h":"我浑身是刺，只把花留给等得起的人。","v":"你的温柔是限量版，等得起的人才拿得到。","k":"嘴硬心软,限量温柔"},{"n":"虎刺梅","f":"星火","c":"IFM","h":"我不好靠近，但我开得很认真。","v":"你不好接近，可一旦认真，就认真到底。","k":"高冷,认死理"},{"n":"蓟","f":"星火","c":"IFL","h":"我满身是刺，却开在没人走的路上。","v":"你选难走的路，也开出不让人随便采的花。","k":"独行,野性"},{"n":"蒲公英","f":"流风","c":"OSE","h":"风把我带走，我就把家安在远方。","v":"你不怕离开，你怕的是没有下一站。","k":"自由,随遇而安"},{"n":"飞燕草","f":"流风","c":"OSM","h":"我像一只停不住的燕，永远在去的路上。","v":"你停不下来，也不打算停下来。","k":"在路上,不安分"},{"n":"波斯菊","f":"流风","c":"OSL","h":"我开得随意，却开得满山遍野。","v":"你活得松弛，反而开得比谁都广。","k":"松弛感,生命力"},{"n":"香豌豆","f":"流风","c":"OFE","h":"我借一阵风，把香送到你那里。","v":"你的爱是绕路来的，闻得到，抓不住。","k":"含蓄,会撩"},{"n":"风铃草","f":"流风","c":"OFM","h":"风一来，我就替你说出没说出口的话。","v":"你听得懂风，也听得懂沉默。","k":"共情,聆听者"},{"n":"蓝花楹","f":"流风","c":"OFL","h":"我落下的时候，整条街都成了紫色。","v":"你连离开都体面，落也落得漂亮。","k":"体面,浪漫"},{"n":"矢车菊","f":"流风","c":"ISE","h":"我在野地里，做一场很轻的梦。","v":"你人在这里，心在很远的地方做白日梦。","k":"文艺,爱幻想"},{"n":"满天星","f":"流风","c":"ISM","h":"我不是主角，但我让整个故事完整。","v":"你不抢戏，但少了你，故事就不完整。","k":"配角力,温柔"},{"n":"勿忘我","f":"流风","c":"ISL","h":"你可以忘了我，但我会记得你很久。","v":"你把人记太久，久到对方都不知道。","k":"念旧,长情"},{"n":"芦花","f":"流风","c":"IFE","h":"我白得安静，也白得辽阔。","v":"你不争，反而拥有了整片风景。","k":"淡,辽阔"},{"n":"狗尾草","f":"流风","c":"IFM","h":"我弯得下腰，但不会被拔走根。","v":"你能屈能伸，根却始终在。","k":"能屈能伸,有底线"},{"n":"芒草","f":"流风","c":"IFL","h":"我站在风里，替秋天守着最后一点光。","v":"你习惯守，守到风停，守到有人回头。","k":"守望,耐得住"},{"n":"栀子","f":"庭院","c":"OSE","h":"我一开，整个院子都知道。","v":"你的欢喜有香气，藏不住，也不想藏。","k":"直球,藏不住"},{"n":"茉莉","f":"庭院","c":"OSM","h":"我不争艳，我只把香留在你衣袖上。","v":"你不抢眼，却让人念念不忘。","k":"余香,耐品"},{"n":"桂花","f":"庭院","c":"OSL","h":"我开在秋天，香得比谁都久。","v":"你不争春，秋来才见你的好。","k":"后劲,耐处"},{"n":"桃花","f":"庭院","c":"OFE","h":"我开得招摇，也落得干脆。","v":"你爱人时明艳，离开时也干净。","k":"明艳,干脆"},{"n":"含笑","f":"庭院","c":"OFM","h":"我不说，我只是笑着把香递给你。","v":"你笑一笑，别人就不好意思难过了。","k":"治愈,会照顾"},{"n":"紫藤","f":"庭院","c":"OFL","h":"我爬了整面墙，才开到你窗前。","v":"你靠近一个人，会用很久，但一靠近就不走。","k":"长线,缠人"},{"n":"梨花","f":"庭院","c":"ISE","h":"我开得干净，也落得干净。","v":"你活得干净，连告别都不肯拖泥带水。","k":"干净,通透"},{"n":"丁香","f":"庭院","c":"ISM","h":"我把心事开成一树，等一个人来闻。","v":"你的心事很多，只讲给肯停下来的人听。","k":"心事,等懂的人"},{"n":"瑞香","f":"庭院","c":"ISL","h":"我藏在叶子里，香却藏不住。","v":"你越想藏，别人越看得出你的好。","k":"藏不住的好,低调"},{"n":"海棠","f":"庭院","c":"IFE","h":"我开得慢，却开得比谁都久。","v":"你慢热，可热起来就不肯退。","k":"慢热,长情"},{"n":"木槿","f":"庭院","c":"IFM","h":"我每天落一次，也每天开一次。","v":"你像木槿，落了还会再开，从不把昨天带到今天。","k":"复原力,韧性"},{"n":"绣球","f":"庭院","c":"IFL","h":"我开成一团，把所有人都护在中间。","v":"你天生会拢人，有你在，场子就散不了。","k":"团宠,会张罗"},{"n":"樱花","f":"烟雨","c":"OSE","h":"我开得热闹，也落得漂亮。","v":"你接受美好会结束，所以开得格外用力。","k":"尽兴,不怕结束"},{"n":"康乃馨","f":"烟雨","c":"OSM","h":"我不说爱你，我只是一直在。","v":"你的爱不在嘴上，在每一天里。","k":"日常,踏实"},{"n":"洋桔梗","f":"烟雨","c":"OSL","h":"我开得很轻，怕惊动你的难过。","v":"你连温柔都轻手轻脚，怕吵到别人。","k":"体贴,小心翼翼"},{"n":"紫罗兰","f":"烟雨","c":"OFE","h":"我低着头，但我不认输。","v":"你低眉顺眼，心里却有一杆不肯弯的秤。","k":"外柔内刚,倔"},{"n":"风信子","f":"烟雨","c":"OFM","h":"我把一整年的香，都压进这一季。","v":"你平时不说，一开口就是全部。","k":"闷声深情,浓"},{"n":"马蹄莲","f":"烟雨","c":"OFL","h":"我开得素净，也开得决绝。","v":"你活得素净，做决定却比谁都干脆。","k":"干脆,素净"},{"n":"睡莲","f":"烟雨","c":"ISE","h":"我睡在水上，醒着看世界。","v":"你不声不响，却把一切都看明白了。","k":"看破不说破,通透"},{"n":"桔梗","f":"烟雨","c":"ISM","h":"我把话咽下去，开成一朵花。","v":"你的话都咽回去了，开成别人看不懂的花。","k":"隐忍,意难平"},{"n":"三色堇","f":"烟雨","c":"ISL","h":"我有三张脸，每一张都是真的。","v":"你有很多面，每一面都不是演的。","k":"多面,复杂"},{"n":"婆婆纳","f":"烟雨","c":"IFE","h":"我小得没人看见，也蓝得很认真。","v":"你不需要观众，也把日子过得很认真。","k":"认真生活,不张扬"},{"n":"紫云英","f":"烟雨","c":"IFM","h":"我开成一片，把春天垫在脚下。","v":"你总在托着别人，自己却站在低处。","k":"托底,成全"},{"n":"荷包牡丹","f":"烟雨","c":"IFL","h":"我把心挂成一串，等一个人来认领。","v":"你的心意一件件挂着，等一个识货的人。","k":"痴心,细节控"},{"n":"荷花","f":"幽林","c":"OSE","h":"我从泥里来，但我不带泥。","v":"你从浑水里来，还愿意开得干干净净。","k":"干净,有原则"},{"n":"兰花","f":"幽林","c":"OSM","h":"我不开给所有人看，我只开给懂的人。","v":"你的好有门槛，不懂的人不配看。","k":"清高,门槛"},{"n":"玉簪","f":"幽林","c":"OSL","h":"我在夜里开，白得不需要人看。","v":"你美给自己看，不需要谁鼓掌。","k":"自洽,清冷"},{"n":"木香","f":"幽林","c":"OFE","h":"我开成一架白，把路让给你。","v":"你不争，却成全了所有人的路。","k":"成全,不争"},{"n":"石斛","f":"幽林","c":"OFM","h":"我长在石头上，也活得有滋有味。","v":"给你一块石头，你也能活得有滋有味。","k":"韧性,随遇而安"},{"n":"兜兰","f":"幽林","c":"OFL","h":"我长得奇怪，但我不打算改。","v":"你不打算合群，你只打算像自己。","k":"特立独行,自洽"},{"n":"水晶兰","f":"幽林","c":"ISE","h":"我不晒太阳，也白得透明。","v":"你不走寻常路，也活得透亮。","k":"独特,清澈"},{"n":"蓝铃花","f":"幽林","c":"ISM","h":"我低着头开，把心事说给风听。","v":"你低着头，把心事都说给了风。","k":"害羞,柔软"},{"n":"铃兰","f":"幽林","c":"ISL","h":"我开得很小，但我的香会找到你。","v":"你不声张，你的好却会自己找上门。","k":"余香,影响力"},{"n":"苔花","f":"幽林","c":"IFE","h":"我小得像米粒，也敢学牡丹开。","v":"你小，但你不认命。","k":"不认命,自强"},{"n":"夜合花","f":"幽林","c":"IFM","h":"我白天合上，夜里才开给你。","v":"你把真心留到夜里，只给信得过的人。","k":"慢热,只给懂的人"},{"n":"玉竹","f":"幽林","c":"IFL","h":"我一节一节地长，不着急开花。","v":"你一节一节长，不跟谁比快。","k":"按自己节奏,稳"},{"n":"梅花","f":"孤峰","c":"OSE","h":"天越冷，我开得越响。","v":"你专挑最难的时候开花。","k":"傲骨,反着来"},{"n":"蜡梅","f":"孤峰","c":"OSM","h":"我不和春天争，我在冬天香。","v":"你不赶热闹，你在冷清里称王。","k":"另辟蹊径,自成一派"},{"n":"雪滴花","f":"孤峰","c":"OSL","h":"雪还没化，我就先探出头。","v":"你比别人早一步，相信春天会来。","k":"希望,先醒的人"},{"n":"铁筷子","f":"孤峰","c":"OFE","h":"我在雪里开，不怕冻。","v":"你越冷越清醒，越难越站得住。","k":"扛事,清醒"},{"n":"龙胆","f":"孤峰","c":"OFM","h":"我开在很高的地方，蓝得发狠。","v":"你对自己下得去狠手，才开得那么蓝。","k":"高标准,狠人"},{"n":"绿绒蒿","f":"孤峰","c":"OFL","h":"我在离天最近的地方，开一次就够。","v":"你不求开很多次，只求开到最高处。","k":"极致,高处"},{"n":"报春花","f":"孤峰","c":"ISE","h":"我小，但我第一个报春。","v":"你话不多，却总是第一个动身的人。","k":"先动,果敢"},{"n":"白头翁","f":"孤峰","c":"ISM","h":"我开完就白头，也不后悔。","v":"你爱过、拼过，就不回头。","k":"不回头,洒脱"},{"n":"高山杜鹃","f":"孤峰","c":"ISL","h":"我开得晚，但一开就漫山遍野。","v":"你等得久，开得也大。","k":"大器晚成,厚积"},{"n":"银莲花","f":"孤峰","c":"IFE","h":"我看着风，风也看着我。","v":"你有自己的主意，风也吹不动。","k":"有主见,独立"},{"n":"松红梅","f":"孤峰","c":"IFM","h":"我像松又像梅，不必归哪一类。","v":"你不想被归类，你就是你自己的那一类。","k":"不被定义,独特"},{"n":"火绒草","f":"孤峰","c":"IFL","h":"我长在石缝里，也开得雪白。","v":"你在石缝里，也活得干干净净。","k":"逆境,干净"},{"n":"白山茶","f":"霜雪","c":"OSE","h":"我开得安静，落得也安静。","v":"你来去都轻，怕吵到谁。","k":"安静,体面"},{"n":"水仙","f":"霜雪","c":"OSM","h":"我在水里，也开得不染尘埃。","v":"你不需要很多，也能活得清清爽爽。","k":"自洽,清冷"},{"n":"玉兰","f":"霜雪","c":"OSL","h":"我先开花，后长叶，不等谁同意。","v":"你按自己的顺序活，不等谁批准。","k":"有主见,不按常理"},{"n":"辛夷","f":"霜雪","c":"OFE","h":"我举着笔，替春天写第一行。","v":"你总是先开口的那个人，哪怕没人应。","k":"先开口,孤勇"},{"n":"蓝雪花","f":"霜雪","c":"OFM","h":"我在最热的时候，开成一场雪。","v":"越热闹，你越冷静。","k":"冷静,反季节"},{"n":"雪柳","f":"霜雪","c":"OFL","h":"我开成一树白，落在你肩上。","v":"你的好很轻，轻到别人很久才发现。","k":"轻温柔,后知后觉"},{"n":"喷雪花","f":"霜雪","c":"ISE","h":"我喷出一树雪，只为让你回头。","v":"你平时不说，一说就是一场雪。","k":"闷声浪漫,爆发"},{"n":"琼花","f":"霜雪","c":"ISM","h":"我开得清冷，像一场没做完的梦。","v":"你像一场梦，走近了也不敢碰。","k":"距离感,仙气"},{"n":"山茶","f":"霜雪","c":"ISL","h":"我整朵落下，不零碎地告别。","v":"你连离开都要完整，不肯零零碎碎地告别。","k":"体面,决绝"},{"n":"茶梅","f":"霜雪","c":"IFE","h":"我在冬天开，开得很小声。","v":"你不出声，却把最冷的日子扛过去了。","k":"低调,扛冻"},{"n":"结香","f":"霜雪","c":"IFM","h":"我把枝条打个结，记住你。","v":"你把认定的人，在心里打了个结。","k":"念旧,认死理"},{"n":"雪割草","f":"霜雪","c":"IFL","h":"我顶开雪，只为看一眼春天。","v":"你为了看一眼春天，肯跟整个冬天耗。","k":"熬得住,等得起"}],"QUESTIONS":[{"dim":"花境","q":"朋友临时取消了约会，空出一整个下午。你会——","opts":[{"t":"把阳光用起来：约另一个人，或者去把想做的事做掉。","f":0,"s":1},{"t":"有点扫兴，但正好，去做一件更疯的事。","f":1,"s":2},{"t":"背上包随便上一趟车，坐到哪算哪。","f":2,"s":5},{"t":"回家听歌、写信，把这个下午过成自己的。","f":4,"s":3}]},{"dim":"花境","q":"你更希望别人怎么形容你？","opts":[{"t":"“不好惹，但很真。”","f":1,"s":6},{"t":"“像一阵抓不住的风。”","f":2,"s":7},{"t":"“有他在，就很安心。”","f":3,"s":0},{"t":"“他好像有很多没说出口的话。”","f":5,"s":4}]},{"dim":"花境","q":"深夜睡不着，你脑子里最常出现——","opts":[{"t":"一个没去成的地方。","f":2,"s":1},{"t":"家里那盏忘了关的灯。","f":3,"s":0},{"t":"一句没说完的话。","f":4,"s":7},{"t":"一条必须自己走完的路。","f":6,"s":7}]},{"dim":"花境","q":"看到不公平的事，你的第一反应是——","opts":[{"t":"先把身边的人护住。","f":3,"s":0},{"t":"心里难受很久，会替对方想很多。","f":4,"s":3},{"t":"不说话，但会记在心里。","f":5,"s":6},{"t":"冷静判断，找到最有效的处理方式。","f":7,"s":6}]},{"dim":"花境","q":"你的桌上或房间里，最可能长期放着——","opts":[{"t":"朋友送的、舍不得扔的小东西。","f":4,"s":0},{"t":"一摞书，和写到一半的纸。","f":5,"s":7},{"t":"一件用了很多年、只有自己懂的东西。","f":6,"s":5},{"t":"一盏很亮的灯，和正在开的花。","f":0,"s":1}]},{"dim":"花境","q":"什么最容易让你破例？","opts":[{"t":"一个需要安静陪伴的人。","f":5,"s":4},{"t":"一个我愿意破例一次的人。","f":6,"s":7},{"t":"一个理由足够漂亮的想法。","f":7,"s":2},{"t":"一个足够刺激的挑战。","f":1,"s":2}]},{"dim":"花境","q":"你更害怕哪一种人生？","opts":[{"t":"活成自己看不起的样子。","f":6,"s":4},{"t":"被情绪牵着走，失去分寸。","f":7,"s":6},{"t":"身边的人因为我不快乐。","f":0,"s":3},{"t":"一眼望到头，再也走不出去。","f":2,"s":1}]},{"dim":"花境","q":"你的温柔，通常长什么样？","opts":[{"t":"不说软话，但事情都替你做妥。","f":7,"s":5},{"t":"把最好的那份留给你。","f":0,"s":3},{"t":"谁欺负你，我第一个不答应。","f":1,"s":0},{"t":"记得你所有不起眼的小习惯。","f":3,"s":4}]},{"dim":"花境","q":"如果人生是一封信，你会在落款写——","opts":[{"t":"“一个尽力照亮过别人的人。”","f":0,"s":3},{"t":"“一个还在路上的人。”","f":2,"s":1},{"t":"“一个把话藏在字缝里的人。”","f":4,"s":5},{"t":"“一个没有辜负自己的人。”","f":6,"s":2}]},{"dim":"花境","q":"你最希望被看见的时刻是——","opts":[{"t":"我豁出去、全力以赴的时候。","f":1,"s":2},{"t":"我把大家照顾得很好、却没人注意的时候。","f":3,"s":4},{"t":"我一个人熬过很难的事、却什么都没说的时候。","f":5,"s":6},{"t":"我在混乱里依然保持清醒的时候。","f":7,"s":5}]},{"dim":"花性","q":"参加一场都是陌生人的聚会，两小时后，你——","opts":[{"t":"已经和三个人聊成了朋友。","sex":"O"},{"t":"在角落观察，等一个能聊的人。","sex":"I"},{"t":"主动去帮主人招呼客人。","sex":"O"},{"t":"提前想好理由，准备体面地撤退。","sex":"I"}]},{"dim":"花性","q":"有一件让你很开心的事，你会——","opts":[{"t":"立刻发朋友圈，告诉所有人。","sex":"O"},{"t":"先自己偷着乐一会儿。","sex":"I"},{"t":"请朋友吃饭，把快乐分出去。","sex":"O"},{"t":"记在日记里，等它慢慢发酵。","sex":"I"}]},{"dim":"花姿","q":"别人越界了，你通常——","opts":[{"t":"先替对方找理由，再自己消化。","pos":"S"},{"t":"当场说清楚，不留隔夜账。","pos":"F"},{"t":"当时不说什么，之后慢慢疏远。","pos":"S"},{"t":"直接画线，哪怕关系会变冷。","pos":"F"}]},{"dim":"花姿","q":"你更认同哪句话？","opts":[{"t":"“能软一点，就别硬着。”","pos":"S"},{"t":"“善良要带点锋芒。”","pos":"F"},{"t":"“我宁愿自己吃点亏。”","pos":"S"},{"t":"“我不欠任何人一个解释。”","pos":"F"}]},{"dim":"花期","q":"回头看，你更像哪一种开花的方式？","opts":[{"t":"很早就知道自己要什么，早早开了。","period":"E"},{"t":"在折腾里慢慢长成，正开得用力。","period":"M"},{"t":"别人都开了，我还在等自己的季节。","period":"L"}]}],"COMBOS":[{"code":"OSE","sex":"O","posture":"S","period":"E","label":"外放 · 柔软 · 初绽"},{"code":"OSM","sex":"O","posture":"S","period":"M","label":"外放 · 柔软 · 盛放"},{"code":"OSL","sex":"O","posture":"S","period":"L","label":"外放 · 柔软 · 迟开"},{"code":"OFE","sex":"O","posture":"F","period":"E","label":"外放 · 坚韧 · 初绽"},{"code":"OFM","sex":"O","posture":"F","period":"M","label":"外放 · 坚韧 · 盛放"},{"code":"OFL","sex":"O","posture":"F","period":"L","label":"外放 · 坚韧 · 迟开"},{"code":"ISE","sex":"I","posture":"S","period":"E","label":"内敛 · 柔软 · 初绽"},{"code":"ISM","sex":"I","posture":"S","period":"M","label":"内敛 · 柔软 · 盛放"},{"code":"ISL","sex":"I","posture":"S","period":"L","label":"内敛 · 柔软 · 迟开"},{"code":"IFE","sex":"I","posture":"F","period":"E","label":"内敛 · 坚韧 · 初绽"},{"code":"IFM","sex":"I","posture":"F","period":"M","label":"内敛 · 坚韧 · 盛放"},{"code":"IFL","sex":"I","posture":"F","period":"L","label":"内敛 · 坚韧 · 迟开"}],"COPY":{"sex":{"O":"你的能量向外：你从人身上充电，也擅长把热递给别人。热闹是你的养分，但散场之后，记得也留一点安静给自己。","I":"你的能量向内：你在独处里回血，在安静里长出力量。你不必逼自己合群，你的深度就是你的光。"},"posture":{"F":"你的刺长在明处。你怕输、怕被看轻、怕自己不够强，于是先把“我可以”说在前面。你赢下很多事，却很少让人看见，你也想被抱一下。","S":"你的刺朝里长。你怕麻烦别人、怕被讨厌、怕自己不够好，于是把体谅给了所有人。你最大的功课，是学会先照顾自己，再照顾别人。"},"period":{"E":"你开得早，醒得也早。你比同龄人更早知道自己要什么，也更早学会不麻烦别人。但早开的花，也要允许自己慢一点。","M":"你正在盛放。你走过一些弯路，也终于长成了自己的样子。这段日子值得你好好享受，而不是急着赶往下一站。","L":"你开得晚，但开得稳。别人已经开过一轮，你还在等自己的季节。别急，你的花期不是迟到，是压轴。"}},"LEGENDARY":[{"name":"雪莲","en":"Snow Lotus","family":"霜雪","essence":"在离天最近的地方，替所有不敢开的花，开一次。","copy":"你身上有一种近乎苛刻的纯粹。你不是不懂人情，你只是不肯把自己弄脏。你走过的路比同龄人冷，也比同龄人高。你要记得：干净很贵，但不必用孤独来付账。","condition":"十道花境题几乎全部指向同一个花境（目标花境得分 ≥ 13）","trigger":"top === 10 || bestScore >= 13"},{"name":"昙花","en":"Epiphyllum","family":"烟雨","essence":"只开一夜，也要把整夜的月光用完。","copy":"你是那种“当下感”极强的人。你知道很多美好留不住，所以你在拥有的时候格外用力。你的问题从来不是不够珍惜，而是太清楚一切都会过去。试着相信一次“明天还在”。","condition":"至少三个花境并列最高，且最高分 ≥ 6（你的底色是流动的）","trigger":"coLeaders >= 3 && bestScore >= 5"},{"name":"彼岸花","en":"Lycoris","family":"烟雨","essence":"花开不见叶，叶生不见花，我把想念开在两者之间。","copy":"你心里住着两个相反的自己，一个想靠近，一个想逃开。你不是优柔寡断，你只是同时看得见两边的道理。你这一生的功课，是允许自己只选一边，而不必为另一边道歉。","condition":"恰好两个花境并列最高，且最高分 ≥ 8、两族副花境得分相同","trigger":"coLeaders === 2 && bestScore >= 8 && subEqual"}],"PRIORITY":[0,1,2,3,4,5,6,7],"SEX":{"O":"外放","I":"内敛"},"POSTURE":{"S":"柔软","F":"坚韧"},"PERIOD":{"E":"初绽","M":"盛放","L":"迟开"}};
+
+(function () {
+  'use strict';
+
+  var engine = createEngine(DATA);
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { i: 0, answers: [], lock: false, result: null };
+
+  function show(id) {
+    var list = document.querySelectorAll('.screen');
+    for (var k = 0; k < list.length; k++) list[k].classList.toggle('active', list[k].id === id);
+    window.scrollTo(0, 0);
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  /* ───────── 答题 ───────── */
+  function renderQ() {
+    var i = state.i;
+    var q = DATA.QUESTIONS[i];
+    $('qNow').textContent = String(i + 1).padStart(2, '0');
+    $('bar').style.width = (i / DATA.QUESTIONS.length * 100) + '%';
+    $('qDim').textContent = q.dim + ' · 第 ' + (i + 1) + ' 问';
+    $('qText').textContent = q.q;
+
+    var box = $('opts');
+    box.innerHTML = '';
+    q.opts.forEach(function (o, oi) {
+      var b = el('button', 'opt');
+      b.type = 'button';
+      b.style.animationDelay = (oi * 55) + 'ms';
+      b.appendChild(el('span', 'letter', 'ABCD'.charAt(oi)));
+      b.appendChild(el('span', 'opt-text', o.t));
+      b.addEventListener('click', function () { pick(oi, b); });
+      box.appendChild(b);
+    });
+
+    $('backBtn').style.visibility = i === 0 ? 'hidden' : 'visible';
+  }
+
+  function pick(oi, btn) {
+    if (state.lock) return;
+    state.lock = true;
+    btn.classList.add('picked');
+    state.answers[state.i] = DATA.QUESTIONS[state.i].opts[oi];
+    $('bar').style.width = ((state.i + 1) / DATA.QUESTIONS.length * 100) + '%';
+
+    setTimeout(function () {
+      state.lock = false;
+      if (state.i < DATA.QUESTIONS.length - 1) {
+        state.i += 1;
+        renderQ();
+      } else {
+        finish();
+      }
+    }, 280);
+  }
+
+  function finish() {
+    var r = engine.compute(state.answers);
+    state.result = r;
+    renderResult(r);
+    show('result');
+  }
+
+  /* ───────── 结果 ───────── */
+  function metaOf(r) {
+    var lg = r.legend;
+    var fam = lg
+      ? (DATA.FAMILIES.filter(function (f) { return f.name === lg.family; })[0] || r.family)
+      : r.family;
+    var no = lg
+      ? '传说 · ' + String(DATA.LEGENDARY.indexOf(lg) + 1).padStart(3, '0')
+      : 'No. ' + String(DATA.FLOWERS.indexOf(r.baseFlower) + 1).padStart(3, '0');
+    return {
+      legend: lg,
+      family: fam,
+      name: lg ? lg.name : r.baseFlower.n,
+      motto: lg ? lg.essence : r.baseFlower.h,
+      no: no,
+      tags: [DATA.SEX[r.sex], DATA.POSTURE[r.posture], DATA.PERIOD[r.period]].join(' · '),
+      rare: !!lg
+    };
+  }
+
+  function renderResult(r) {
+    var m = metaOf(r);
+
+    $('famChip').textContent = (m.legend ? '传说花 · ' : '') + m.family.name + ' · ' + m.family.img;
+    $('flowerName').textContent = m.name;
+    $('flowerNo').textContent = m.no;
+    $('flowerMotto').textContent = '「' + m.motto + '」';
+
+    var tags = $('tags');
+    tags.innerHTML = '';
+    [DATA.SEX[r.sex], DATA.POSTURE[r.posture], DATA.PERIOD[r.period]].forEach(function (t) {
+      tags.appendChild(el('span', '', t));
+    });
+    if (m.rare) tags.appendChild(el('span', 'rare', '稀有'));
+
+    var secs = $('sections');
+    secs.innerHTML = '';
+    var idx = 0;
+    function add(title, paras) {
+      var s = el('section', 'sec');
+      s.style.animationDelay = (idx * 70) + 'ms';
+      idx += 1;
+      s.appendChild(el('h3', '', title));
+      paras.forEach(function (p) { s.appendChild(el('p', '', p)); });
+      secs.appendChild(s);
+      return s;
+    }
+
+    if (m.legend) {
+      add('你 的 底 色', [m.legend.copy]);
+      var note = el('p', 'note', '若按常规花谱，你落在「' + r.baseFlower.n + '」——' + r.baseFlower.h);
+      secs.appendChild(note);
+    } else {
+      add('你 的 底 色', [m.family.desc]);
+    }
+    add('关 系 里', [m.family.love]);
+    add('做 事 时', [m.family.work]);
+    add('你 的 花 刺', [r.postureLine]);
+    add('花 期 与 能 量', [r.periodLine, r.sexLine]);
+
+    var bars = $('bars');
+    bars.innerHTML = '';
+    r.affinity.forEach(function (a) {
+      var pct = Math.round(a.score / 15 * 100);
+      var row = el('div', 'bar-row');
+      row.appendChild(el('span', 'bar-name', a.name));
+      var track = el('div', 'bar-track');
+      var fill = el('div', 'bar-fill');
+      track.appendChild(fill);
+      row.appendChild(track);
+      row.appendChild(el('span', 'bar-pct', pct + '%'));
+      bars.appendChild(row);
+      requestAnimationFrame(function () { fill.style.width = pct + '%'; });
+    });
+
+    var sim = $('simGrid');
+    sim.innerHTML = '';
+    r.similar.forEach(function (f) {
+      var c = el('div', 'sim-card');
+      c.appendChild(el('b', '', f.n));
+      c.appendChild(el('p', '', f.h));
+      sim.appendChild(c);
+    });
+  }
+
+  /* ───────── 花笺 ───────── */
+  var CW = 1350, CH = 1800;
+  var CF = '"Songti SC","Kaiti SC","KaiTi","STSong","SimSun",serif';
+  var CK = '"Kaiti SC","KaiTi","STKaiti","Songti SC","SimSun",serif';
+
+  function drawSpaced(ctx, text, cx, y, gap) {
+    var chars = Array.from(text);
+    var widths = chars.map(function (c) { return ctx.measureText(c).width; });
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) + gap * (chars.length - 1);
+    var x = cx - total / 2;
+    for (var i = 0; i < chars.length; i++) {
+      ctx.fillText(chars[i], x, y);
+      x += widths[i] + gap;
+    }
+  }
+
+  function wrapLines(ctx, text, maxW) {
+    var lines = [], line = '';
+    Array.from(text).forEach(function (ch) {
+      if (line && ctx.measureText(line + ch).width > maxW) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line += ch;
+      }
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawCard(m) {
+    var c = $('card');
+    c.width = CW;
+    c.height = CH;
+    var ctx = c.getContext('2d');
+    var INK = '#2b2822', GOLD = '#a9854f', SEAL = '#9e3b3b', MUTED = '#8a8273';
+
+    ctx.fillStyle = '#f8f3e7';
+    ctx.fillRect(0, 0, CW, CH);
+
+    var vg = ctx.createRadialGradient(CW / 2, CH * 0.36, 120, CW / 2, CH * 0.5, CW * 0.88);
+    vg.addColorStop(0, 'rgba(255,255,255,0.62)');
+    vg.addColorStop(1, 'rgba(203,182,147,0.30)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, CW, CH);
+
+    // 水印花境字
+    ctx.save();
+    ctx.globalAlpha = 0.055;
+    ctx.fillStyle = INK;
+    ctx.font = '600 700px ' + CK;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(m.family.img, CW / 2, CH * 0.5);
+    ctx.restore();
+
+    // 双线边框
+    ctx.strokeStyle = 'rgba(43,40,34,0.48)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(54, 54, CW - 108, CH - 108);
+    ctx.strokeStyle = 'rgba(169,133,79,0.42)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(72, 72, CW - 144, CH - 144);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+
+    // 顶部
+    ctx.fillStyle = SEAL;
+    ctx.font = '600 30px ' + CK;
+    drawSpaced(ctx, '花 魂', CW / 2, 198, 12);
+    ctx.fillStyle = MUTED;
+    ctx.font = '400 19px ' + CF;
+    drawSpaced(ctx, '九 十 九 花 人 格 图 鉴', CW / 2, 244, 9);
+
+    if (m.rare) {
+      ctx.fillStyle = SEAL;
+      ctx.font = '400 19px ' + CF;
+      drawSpaced(ctx, '传 说 花', CW - 165, 198, 4);
+    }
+
+    // 顶饰线
+    ctx.strokeStyle = 'rgba(169,133,79,0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(CW / 2 - 92, 300);
+    ctx.lineTo(CW / 2 + 92, 300);
+    ctx.stroke();
+    ctx.fillStyle = GOLD;
+    ctx.beginPath();
+    ctx.arc(CW / 2, 300, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 引导
+    ctx.fillStyle = MUTED;
+    ctx.font = '400 26px ' + CF;
+    drawSpaced(ctx, '你 的 花 魂 是', CW / 2, 422, 9);
+
+    // 花名
+    var n = Array.from(m.name).length;
+    var size = n >= 5 ? 116 : n === 4 ? 132 : n === 3 ? 152 : 170;
+    ctx.fillStyle = INK;
+    ctx.font = '700 ' + size + 'px ' + CK;
+    ctx.fillText(m.name, CW / 2, 592);
+
+    // 编号
+    ctx.fillStyle = MUTED;
+    ctx.font = '400 23px ' + CF;
+    drawSpaced(ctx, m.no + '  ·  ' + m.family.name + '  ·  ' + m.family.img, CW / 2, 660, 4);
+
+    // 分隔线
+    ctx.strokeStyle = 'rgba(43,40,34,0.16)';
+    ctx.beginPath();
+    ctx.moveTo(CW / 2 - 160, 722);
+    ctx.lineTo(CW / 2 + 160, 722);
+    ctx.stroke();
+
+    // 花语
+    ctx.fillStyle = '#3a362e';
+    ctx.font = '400 40px ' + CF;
+    var lines = wrapLines(ctx, '「' + m.motto + '」', 880);
+    var y = 812;
+    var lh = 66;
+    lines.forEach(function (line) {
+      ctx.fillText(line, CW / 2, y);
+      y += lh;
+    });
+
+    // 花签
+    ctx.fillStyle = GOLD;
+    ctx.font = '400 25px ' + CF;
+    drawSpaced(ctx, m.tags, CW / 2, y + 26, 6);
+
+    // 印章
+    var ss = 108, sx = CW / 2 - ss / 2, sy = CH - 372;
+    ctx.fillStyle = SEAL;
+    roundRect(ctx, sx, sy, ss, ss, 6);
+    ctx.fill();
+    ctx.fillStyle = '#f8f3e7';
+    ctx.font = '600 40px ' + CK;
+    ctx.fillText('花', CW / 2, sy + 46);
+    ctx.fillText('魂', CW / 2, sy + 94);
+
+    // 页脚
+    ctx.fillStyle = MUTED;
+    ctx.font = '400 19px ' + CF;
+    drawSpaced(ctx, '长 按 保 存 · 发 给 懂 你 的 人', CW / 2, CH - 196, 6);
+  }
+
+  /* ───────── 交互 ───────── */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1900);
+  }
+
+  $('startBtn').addEventListener('click', function () {
+    state.i = 0;
+    state.answers = [];
+    state.lock = false;
+    state.result = null;
+    show('quiz');
+    renderQ();
+  });
+
+  $('backBtn').addEventListener('click', function () {
+    if (state.lock || state.i === 0) return;
+    state.i -= 1;
+    state.answers.pop();
+    renderQ();
+  });
+
+  $('againBtn').addEventListener('click', function () {
+    state.i = 0;
+    state.answers = [];
+    state.lock = false;
+    state.result = null;
+    show('cover');
+  });
+
+  $('saveBtn').addEventListener('click', function () {
+    if (!state.result) return;
+    var m = metaOf(state.result);
+    try {
+      drawCard(m);
+      var url = $('card').toDataURL('image/png');
+      $('cardImg').src = url;
+      $('dlBtn').href = url;
+      $('dlBtn').download = '花魂-' + m.name + '.png';
+      $('modal').classList.add('open');
+    } catch (err) {
+      toast('生成失败，请重试');
+    }
+  });
+
+  function closeModal() { $('modal').classList.remove('open'); }
+  $('modalClose').addEventListener('click', closeModal);
+  $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  $('copyBtn').addEventListener('click', function () {
+    if (!state.result) return;
+    var m = metaOf(state.result);
+    var text = '我测出来是「' + m.name + '」——「' + m.motto + '」\n花魂 · 99 花人格测试，你是哪一朵？';
+    function done() { toast('已复制，去发给懂你的人'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('复制失败，请手动选择'); }
+      ta.remove();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!$('quiz').classList.contains('active') || state.lock) return;
+    var i = 'ABCD'.indexOf(e.key.toUpperCase());
+    if (i < 0) return;
+    var btns = $('opts').querySelectorAll('.opt');
+    if (btns[i]) btns[i].click();
+  });
+
+  /* 预览钩子：?preview=quiz ｜ ?preview=result&f=0&c=OFM ｜ ?preview=legend&i=0 */
+  try {
+    var qp = new URLSearchParams(location.search);
+    var pv = qp.get('preview');
+    if (pv === 'quiz') {
+      $('startBtn').click();
+    } else if (pv === 'result') {
+      var fi = Number(qp.get('f') || 0);
+      var combo = qp.get('c') || 'OFM';
+      var ans = solveAnswers(DATA, engine, fi, combo);
+      var r = engine.compute(ans);
+      state.result = r;
+      renderResult(r);
+      show('result');
+    } else if (pv === 'legend') {
+      var li = Number(qp.get('i') || 0);
+      var legend = DATA.LEGENDARY[li];
+      var lf = DATA.FAMILIES.findIndex(function (x) { return x.name === legend.family; });
+      var ans2 = [];
+      for (var qi = 0; qi < 10; qi++) {
+        var q = DATA.QUESTIONS[qi];
+        var o = q.opts.filter(function (x) { return x.f === lf; })[0]
+          || q.opts.filter(function (x) { return x.s === lf; })[0]
+          || q.opts[0];
+        ans2.push(o);
+      }
+      for (var si = 10; si < 12; si++) ans2.push(DATA.QUESTIONS[si].opts[0]);
+      for (var pi = 12; pi < 14; pi++) ans2.push(DATA.QUESTIONS[pi].opts[0]);
+      ans2.push(DATA.QUESTIONS[14].opts[0]);
+      var r2 = engine.compute(ans2);
+      state.result = r2;
+      renderResult(r2);
+      show('result');
+    }
+  } catch (e) { if (window.console) console.warn('preview', e); }
+})();
+</script>
+</body>
+</html>
